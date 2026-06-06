@@ -1,0 +1,72 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: citylink-server
+  datasource:
+    url: ${CITYLINK_DB_URL:jdbc:mysql://localhost:3306/citylink?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${CITYLINK_DB_USER:citylink}
+    password: ${CITYLINK_DB_PASSWORD:citylink}
+    hikari:
+      maximum-pool-size: ${CITYLINK_DB_POOL_MAX:20}
+      minimum-idle: ${CITYLINK_DB_POOL_MIN:4}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${CITYLINK_REDIS_HOST:localhost}
+      port: ${CITYLINK_REDIS_PORT:6379}
+      password: ${CITYLINK_REDIS_PASSWORD:}
+      timeout: 2s
+  kafka:
+    bootstrap-servers: ${CITYLINK_KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: citylink-server
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      acks: all
+      retries: 3
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    listener:
+      ack-mode: manual
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+citylink:
+  jwt:
+    issuer: citylink
+    secret: ${CITYLINK_JWT_SECRET:dev-only-change-me-citylink-secret-at-least-32-bytes}
+    access-token-minutes: ${CITYLINK_JWT_ACCESS_MINUTES:120}
+    refresh-token-days: ${CITYLINK_JWT_REFRESH_DAYS:7}
+  admin:
+    phone: ${CITYLINK_ADMIN_PHONE:13800000000}
+  ai:
+    base-url: ${AI_BASE_URL:https://api.openai.com/v1}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:gpt-4o-mini}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:8}
+    daily-quota: ${AI_DAILY_QUOTA:10}
+
+logging:
+  level:
+    com.citylink: INFO

@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CityLink Console</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182026;
+      --muted: #61717c;
+      --line: #d8e0e5;
+      --panel: #ffffff;
+      --bg: #f5f7f2;
+      --accent: #0f766e;
+      --accent-2: #b42318;
+      --warn: #9a6700;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(240px, 520px);
+      gap: 16px;
+      align-items: end;
+      padding: 22px clamp(16px, 4vw, 40px) 14px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px clamp(16px, 4vw, 40px) 32px;
+    }
+
+    section, aside {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .stack { display: grid; gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 720;
+      letter-spacing: 0;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 9px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 78px;
+    }
+
+    button {
+      min-height: 34px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 7px 10px;
+      color: #fff;
+      background: var(--accent);
+      font: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button.secondary {
+      color: var(--accent);
+      background: #fff;
+    }
+
+    button.warn {
+      border-color: var(--warn);
+      background: var(--warn);
+    }
+
+    .status {
+      min-height: 24px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .venue-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .venue {
+      display: grid;
+      grid-template-columns: 86px minmax(0, 1fr);
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      min-height: 92px;
+    }
+
+    .venue img {
+      width: 86px;
+      height: 74px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #dfe7ea;
+    }
+
+    .venue b, .venue span { display: block; overflow-wrap: anywhere; }
+    .venue span { color: var(--muted); font-size: 12px; }
+
+    pre {
+      min-height: 180px;
+      max-height: 420px;
+      overflow: auto;
+      margin: 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: #142126;
+      color: #dff6ef;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 860px) {
+      header, main { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>CityLink</h1>
+      <div class="status" id="sessionText">未登录</div>
+    </div>
+    <label>API Base
+      <input id="apiBase" value="http://localhost:8080">
+    </label>
+  </header>
+
+  <main>
+    <aside class="stack">
+      <section>
+        <h2>认证</h2>
+        <div class="stack">
+          <label>手机号 <input id="phone" value="13800000000"></label>
+          <div class="row">
+            <button id="sendOtp">发送验证码</button>
+            <button class="secondary" id="login">登录</button>
+          </div>
+          <label>验证码 <input id="otpCode" placeholder="devCode 自动填充"></label>
+        </div>
+      </section>
+
+      <section>
+        <h2>活动</h2>
+        <div class="stack">
+          <label>Campaign ID <input id="campaignId" value="2001"></label>
+          <div class="row">
+            <button class="secondary" id="listCampaigns">列表</button>
+            <button class="warn" id="publishCampaign">发布</button>
+            <button id="claim">抢权益</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>订单</h2>
+        <div class="stack">
+          <label>Intent ID <input id="intentId"></label>
+          <label>Order No <input id="orderNo"></label>
+          <div class="row">
+            <button class="secondary" id="queryOrder">查单</button>
+            <button id="payOrder">支付</button>
+            <button class="secondary" id="useOrder">核销</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <div class="stack">
+      <section>
+        <h2>附近场地</h2>
+        <div class="grid">
+          <label>城市 <input id="cityCode" value="SHA"></label>
+          <label>分类 <input id="categoryId" value="1"></label>
+          <label>经度 <input id="lng" value="121.47"></label>
+          <label>纬度 <input id="lat" value="31.23"></label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="nearby">查询附近</button>
+          <button class="secondary" id="hotVenues">热榜</button>
+          <button class="secondary" id="checkin">签到</button>
+        </div>
+        <div class="venue-list" id="venues" style="margin-top:12px"></div>
+      </section>
+
+      <section>
+        <h2>内容与 AI</h2>
+        <div class="grid">
+          <label>Story Title <input id="storyTitle" value="周末咖啡体验"></label>
+          <label>Venue ID <input id="storyVenue" value="1001"></label>
+          <label style="grid-column:1 / -1">Story Content
+            <textarea id="storyContent">CityLink Coffee Lab 的手冲体验很稳定，空间安静，适合下午短暂停留。</textarea>
+          </label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="publishStory">发布内容</button>
+          <button class="secondary" id="aiCopy">AI 文案</button>
+          <button class="secondary" id="aiTrip">AI 行程</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>响应</h2>
+        <pre id="output">{}</pre>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let token = localStorage.getItem('citylink.token') || '';
+
+    function base() { return $('apiBase').value.replace(/\/$/, ''); }
+    function idem() { return `web-${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+    function show(value) { $('output').textContent = JSON.stringify(value, null, 2); }
+    function session() { $('sessionText').textContent = token ? '已登录，Token 已保存' : '未登录'; }
+
+    async function api(path, options = {}) {
+      const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(`${base()}${path}`, Object.assign({}, options, { headers }));
+      const text = await res.text();
+      const json = text ? JSON.parse(text) : {};
+      show(json);
+      if (!res.ok) throw new Error(json.message || res.statusText);
+      return json;
+    }
+
+    function renderVenues(items) {
+      $('venues').innerHTML = items.map(v => `
+        <div class="venue">
+          <img alt="" src="${v.coverUrl || ''}">
+          <div>
+            <b>${v.name}</b>
+            <span>${v.address}</span>
+            <span>${v.avgScore || 0} 分 / ${v.priceLevel || 1} 档</span>
+            <button class="secondary" data-id="${v.id}" style="margin-top:6px">详情</button>
+          </div>
+        </div>`).join('');
+      $('venues').querySelectorAll('button[data-id]').forEach(btn => {
+        btn.onclick = () => api(`/api/venues/${btn.dataset.id}`);
+      });
+    }
+
+    $('sendOtp').onclick = async () => {
+      const res = await api('/api/auth/otp/send', {
+        method: 'POST',
+        body: JSON.stringify({ phone: $('phone').value })
+      });
+      $('otpCode').value = res.data.devCode;
+    };
+
+    $('login').onclick = async () => {
+      const res = await api('/api/auth/otp/login', {
+        method: 'POST',
+        body: JSON.stringify({ phone: $('phone').value, code: $('otpCode').value })
+      });
+      token = res.data.accessToken;
+      localStorage.setItem('citylink.token', token);
+      session();
+    };
+
+    $('nearby').onclick = async () => {
+      const res = await api(`/api/venues/nearby?cityCode=${$('cityCode').value}&categoryId=${$('categoryId').value}&lng=${$('lng').value}&lat=${$('lat').value}&radius=5000`);
+      renderVenues(res.data.items || []);
+    };
+
+    $('listCampaigns').onclick = () => api(`/api/campaigns/active?cityCode=${$('cityCode').value}`);
+    $('publishCampaign').onclick = () => api(`/api/admin/campaigns/${$('campaignId').value}/publish`, { method: 'POST' });
+    $('claim').onclick = async () => {
+      const res = await api(`/api/flash/campaigns/${$('campaignId').value}/claim`, {
+        method: 'POST',
+        headers: { 'Idempotency-Key': idem() },
+        body: '{}'
+      });
+      $('intentId').value = res.data.orderIntentId;
+    };
+
+    $('queryOrder').onclick = async () => {
+      const res = await api(`/api/orders/by-intent/${$('intentId').value}`);
+      $('orderNo').value = res.data.orderNo || '';
+    };
+    $('payOrder').onclick = () => api(`/api/orders/${$('orderNo').value}/pay/mock`, {
+      method: 'POST',
+      headers: { 'Idempotency-Key': idem() },
+      body: '{}'
+    });
+    $('useOrder').onclick = () => api(`/api/orders/${$('orderNo').value}/use`, { method: 'POST' });
+
+    $('hotVenues').onclick = () => api(`/api/analytics/hot-venues?cityCode=${$('cityCode').value}`);
+    $('checkin').onclick = () => api('/api/growth/checkin', { method: 'POST' });
+
+    $('publishStory').onclick = () => api('/api/stories', {
+      method: 'POST',
+      body: JSON.stringify({
+        venueId: Number($('storyVenue').value),
+        title: $('storyTitle').value,
+        content: $('storyContent').value,
+        images: []
+      })
+    });
+
+    $('aiCopy').onclick = () => api('/api/ai/merchant/campaign-copy', {
+      method: 'POST',
+      body: JSON.stringify({
+        venueId: Number($('storyVenue').value),
+        campaignType: 'LIMITED_EXPERIENCE',
+        sellingPoints: ['周末可用', '近地铁', '体验票']
+      })
+    });
+
+    $('aiTrip').onclick = () => api('/api/ai/trip-plan', {
+      method: 'POST',
+      body: JSON.stringify({
+        cityCode: $('cityCode').value,
+        lng: Number($('lng').value),
+        lat: Number($('lat').value),
+        budget: 200,
+        durationHours: 4,
+        preferences: ['咖啡', '展览', '安静']
+      })
+    });
+
+    session();
+  </script>
+</body>
+</html>

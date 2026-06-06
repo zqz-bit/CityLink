@@ -1,0 +1,8 @@
+.DS_Store
+target/
+*.log
+.env
+deploy/.env
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+node_modules/
